@@ -24,7 +24,7 @@ allowed_origins = [
     "http://127.0.0.1:5173"
 ]
 
-CORS(app, resources={r"/api/*": {"origins": "*"}}, supports_credentials=True)
+CORS(app, resources={r"/*": {"origins": "*"}}, allow_headers=["Content-Type", "Authorization", "x-demo-role"], methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"], supports_credentials=True)
 
 # MongoDB Connection
 MONGODB_URI = os.getenv("MONGODB_URI")
@@ -285,9 +285,11 @@ with app.app_context():
 @app.route("/", methods=["GET"])
 @app.route("/api/health", methods=["GET"])
 def health_check():
+    db_status = "connected" if db is not None else "disconnected"
     return jsonify({
         "status": "online",
         "system": "GASC Outpass Management API (Python Flask)",
+        "database": db_status,
         "timestamp": datetime.now(timezone.utc).isoformat()
     }), 200
 
@@ -656,4 +658,4 @@ def cancel_outpass(outpass_id):
 
 if __name__ == "__main__":
     port = int(os.getenv("PORT", 5000))
-    app.run(host="0.0.0.0", port=port, debug=True)
+    app.run(host="0.0.0.0", port=port, debug=True, use_reloader=False)
