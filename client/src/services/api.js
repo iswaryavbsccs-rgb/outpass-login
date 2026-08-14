@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_BASE = '/api';
+const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
 const api = axios.create({
   baseURL: API_BASE,
@@ -35,6 +35,8 @@ export const outpassAPI = {
   getAll: (params) => api.get('/outpasses', { params }),
   getById: (id) => api.get(`/outpasses/${id}`),
   tutorReview: (id, data) => api.put(`/outpasses/${id}/tutor-review`, data),
+  hodReview: (id, data) => api.put(`/outpasses/${id}/hod-review`, data),
+  principalReview: (id, data) => api.put(`/outpasses/${id}/principal-review`, data),
   wardenReview: (id, data) => api.put(`/outpasses/${id}/warden-review`, data),
   cancel: (id) => api.put(`/outpasses/${id}/cancel`),
 };
