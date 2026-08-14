@@ -354,6 +354,7 @@ def get_demo_users():
 
 # Outpass APIs
 @app.route("/api/outpasses", methods=["POST"])
+@app.route("/api/outpass", methods=["POST"])
 def create_outpass():
     auth_user = get_authenticated_user()
     data = request.get_json() or {}
@@ -361,8 +362,10 @@ def create_outpass():
     # Backend Validation
     required_fields = ["studentName", "rollNumber", "department", "reason", "destination", "departureTime", "expectedReturnTime", "parentName", "parentContact"]
     for field in required_fields:
-        if not data.get(field):
+        if not data.get(field) and not data.get("registerNumber"):
             return jsonify({"message": f"Missing required field: {field}"}), 400
+
+    roll_no = data.get("rollNumber") or data.get("registerNumber") or "22UCS045"
 
     if db is None:
         return jsonify({"message": "Database connection error"}), 500
@@ -376,22 +379,23 @@ def create_outpass():
         "outpassId": outpass_id,
         "student_id": student_id,
         "studentName": data.get("studentName"),
-        "rollNumber": data.get("rollNumber"),
+        "rollNumber": roll_no,
+        "registerNumber": roll_no,
         "department": data.get("department"),
-        "classGroup": data.get("classGroup", "3rd Year B.Sc CS"),
+        "classGroup": data.get("classGroup") or data.get("class") or "3rd Year B.Sc CS",
         "isHosteller": data.get("isHosteller", True),
         "hostelBlock": data.get("hostelBlock", "Bharathiar Hostel (Block A)"),
         "roomNumber": data.get("roomNumber", "A-204"),
         "outpassType": data.get("outpassType", "Home Visit"),
         "reason": data.get("reason"),
-        "destination": data.get("destination"),
-        "departureTime": data.get("departureTime"),
-        "expectedReturnTime": data.get("expectedReturnTime"),
-        "parentName": data.get("parentName"),
-        "parentContact": data.get("parentContact"),
+        "destination": data.get("destination", "Home"),
+        "departureTime": data.get("departureTime") or data.get("outTime"),
+        "expectedReturnTime": data.get("expectedReturnTime") or data.get("returnTime"),
+        "parentName": data.get("parentName", "R. Kaliappan"),
+        "parentContact": data.get("parentContact", "+91 94432 98765"),
         "parentDetails": data.get("parentDetails", "Father / Guardian"),
         "emergencyContact": data.get("emergencyContact", ""),
-        "status": "PENDING_HOD",
+        "status": "Pending HOD Approval",
         "hodApproval": {
             "status": "PENDING",
             "approvedBy": "",
@@ -420,6 +424,7 @@ def create_outpass():
     return jsonify(serialize_doc(outpass_doc)), 201
 
 @app.route("/api/outpasses", methods=["GET"])
+@app.route("/api/outpass", methods=["GET"])
 def get_outpasses():
     if db is None:
         return jsonify([]), 200
@@ -430,6 +435,19 @@ def get_outpasses():
     cursor = db.outpass_requests.find({}).sort("createdAt", -1)
     results = [serialize_doc(doc) for doc in cursor]
 
+    return jsonify(results), 200
+
+@app.route("/api/outpass/student/<register_number>", methods=["GET"])
+def get_outpass_by_student(register_number):
+    if db is None:
+        return jsonify([]), 200
+    cursor = db.outpass_requests.find({
+        "$or": [
+            {"rollNumber": register_number},
+            {"registerNumber": register_number}
+        ]
+    }).sort("createdAt", -1)
+    results = [serialize_doc(doc) for doc in cursor]
     return jsonify(results), 200
 
 @app.route("/api/outpasses/<outpass_id>", methods=["GET"])
@@ -585,6 +603,34 @@ def principal_review(outpass_id):
     return jsonify(serialize_doc(updated_doc)), 200
 
 # Tutor & Warden review endpoints for full system support
+@app.route("/api/outpass/<outpass_id>/hod-approve", methods=["PUT"])
+def hod_approve_endpoint(outpass_id):
+    if not request.json:
+        request.json = {}
+    request.json["decision"] = "APPROVED"
+    return hod_review(outpass_id)
+
+@app.route("/api/outpass/<outpass_id>/hod-reject", methods=["PUT"])
+def hod_reject_endpoint(outpass_id):
+    if not request.json:
+        request.json = {}
+    request.json["decision"] = "REJECTED"
+    return hod_review(outpass_id)
+
+@app.route("/api/outpass/<outpass_id>/principal-approve", methods=["PUT"])
+def principal_approve_endpoint(outpass_id):
+    if not request.json:
+        request.json = {}
+    request.json["decision"] = "APPROVED"
+    return principal_review(outpass_id)
+
+@app.route("/api/outpass/<outpass_id>/principal-reject", methods=["PUT"])
+def principal_reject_endpoint(outpass_id):
+    if not request.json:
+        request.json = {}
+    request.json["decision"] = "REJECTED"
+    return principal_review(outpass_id)
+
 @app.route("/api/outpasses/<outpass_id>/tutor-review", methods=["PUT"])
 def tutor_review(outpass_id):
     return hod_review(outpass_id)

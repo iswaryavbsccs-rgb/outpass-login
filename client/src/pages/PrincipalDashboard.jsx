@@ -72,7 +72,10 @@ const PrincipalDashboard = () => {
   };
 
   const filteredList = outpasses.filter((item) => {
-    if (statusFilter !== 'ALL' && item.status !== statusFilter) return false;
+    if (statusFilter !== 'ALL') {
+      if (statusFilter === 'PENDING_PRINCIPAL' && !(item.status === 'PENDING_PRINCIPAL' || item.status === 'Pending Principal Approval')) return false;
+      if (statusFilter !== 'PENDING_PRINCIPAL' && item.status !== statusFilter) return false;
+    }
     if (deptFilter !== 'ALL' && item.department !== deptFilter) return false;
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
@@ -86,9 +89,9 @@ const PrincipalDashboard = () => {
     return true;
   });
 
-  const principalPendingCount = outpasses.filter((o) => o.status === 'PENDING_PRINCIPAL').length;
-  const approvedTotal = outpasses.filter((o) => ['APPROVED', 'CHECKED_OUT', 'CHECKED_IN'].includes(o.status)).length;
-  const rejectedTotal = outpasses.filter((o) => o.status === 'REJECTED').length;
+  const principalPendingCount = outpasses.filter((o) => o.status === 'PENDING_PRINCIPAL' || o.status === 'Pending Principal Approval').length;
+  const approvedTotal = outpasses.filter((o) => ['APPROVED', 'Approved', 'CHECKED_OUT', 'CHECKED_IN'].includes(o.status)).length;
+  const rejectedTotal = outpasses.filter((o) => ['REJECTED', 'Rejected by Principal', 'Rejected by HOD'].includes(o.status)).length;
 
   return (
     <div className="space-y-6">

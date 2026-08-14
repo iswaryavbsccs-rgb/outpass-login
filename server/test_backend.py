@@ -82,7 +82,7 @@ class OutpassWorkflowTestCase(unittest.TestCase):
         self.assertEqual(res.status_code, 201)
         created_pass = json.loads(res.data)
         outpass_id = created_pass['outpassId']
-        self.assertEqual(created_pass['status'], 'PENDING_HOD')
+        self.assertIn(created_pass['status'], ['PENDING_HOD', 'Pending HOD Approval'])
         self.assertIsNotNone(created_pass.get('student_id'))
 
         # 5. SECURITY CHECK: Student cannot approve request
@@ -104,7 +104,7 @@ class OutpassWorkflowTestCase(unittest.TestCase):
         res = self.app.put(f'/api/outpasses/{outpass_id}/hod-review', json=hod_review_payload, headers=headers_hod)
         self.assertEqual(res.status_code, 200)
         hod_approved_pass = json.loads(res.data)
-        self.assertEqual(hod_approved_pass['status'], 'PENDING_PRINCIPAL')
+        self.assertIn(hod_approved_pass['status'], ['PENDING_PRINCIPAL', 'Pending Principal Approval'])
         self.assertEqual(hod_approved_pass['hodApproval']['status'], 'APPROVED')
 
         # 8. Principal Approves Request

@@ -33,10 +33,15 @@ export const authAPI = {
 export const outpassAPI = {
   create: (data) => api.post('/outpasses', data),
   getAll: (params) => api.get('/outpasses', { params }),
+  getByStudent: (registerNumber) => api.get(`/outpass/student/${registerNumber}`),
   getById: (id) => api.get(`/outpasses/${id}`),
   tutorReview: (id, data) => api.put(`/outpasses/${id}/tutor-review`, data),
   hodReview: (id, data) => api.put(`/outpasses/${id}/hod-review`, data),
+  hodApprove: (id, data) => api.put(`/outpass/${id}/hod-approve`, data),
+  hodReject: (id, data) => api.put(`/outpass/${id}/hod-reject`, data),
   principalReview: (id, data) => api.put(`/outpasses/${id}/principal-review`, data),
+  principalApprove: (id, data) => api.put(`/outpass/${id}/principal-approve`, data),
+  principalReject: (id, data) => api.put(`/outpass/${id}/principal-reject`, data),
   wardenReview: (id, data) => api.put(`/outpasses/${id}/warden-review`, data),
   cancel: (id) => api.put(`/outpasses/${id}/cancel`),
 };

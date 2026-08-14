@@ -1,8 +1,10 @@
 import React from 'react';
 import { QRCodeSVG } from 'qrcode.react';
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
 import { formatDate, formatTime } from '../utils/helpers';
 import StatusBadge from './StatusBadge';
-import { Printer, ShieldCheck, Clock, MapPin, Phone, Building2, User, Award, CheckCircle2 } from 'lucide-react';
+import { Download, Printer, ShieldCheck, Clock, MapPin, Phone, Building2, User, Award, CheckCircle2 } from 'lucide-react';
 
 const GatePassCard = ({ outpass, onClose }) => {
   if (!outpass) return null;
@@ -11,7 +13,24 @@ const GatePassCard = ({ outpass, onClose }) => {
     window.print();
   };
 
-  const isSanctioned = outpass.status === 'APPROVED' || outpass.status === 'CHECKED_OUT' || outpass.status === 'CHECKED_IN';
+  const handleDownloadPDF = async () => {
+    const input = document.getElementById('printable-gate-pass');
+    if (!input) return;
+    try {
+      const canvas = await html2canvas(input, { scale: 2, useCORS: true });
+      const imgData = canvas.toDataURL('image/png');
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      const imgWidth = 210;
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+      pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
+      pdf.save(`GASC_Outpass_${outpass.outpassId || 'Approved'}.pdf`);
+    } catch (err) {
+      console.error('PDF Generation error, fallback to print:', err);
+      window.print();
+    }
+  };
+
+  const isSanctioned = outpass.status === 'APPROVED' || outpass.status === 'Approved' || outpass.status === 'CHECKED_OUT' || outpass.status === 'CHECKED_IN';
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
@@ -25,13 +44,22 @@ const GatePassCard = ({ outpass, onClose }) => {
           </div>
           <div className="flex items-center gap-2">
             {isSanctioned && (
-              <button
-                onClick={handlePrint}
-                className="flex items-center gap-1.5 px-4 py-1.5 bg-gobi-maroon hover:bg-gobi-lightMaroon text-white text-xs font-bold rounded-xl transition-colors shadow-md"
-              >
-                <Printer className="w-4 h-4 text-gobi-gold" />
-                <span>Print / Save Official PDF Pass</span>
-              </button>
+              <>
+                <button
+                  onClick={handleDownloadPDF}
+                  className="flex items-center gap-1.5 px-4 py-1.5 bg-gobi-gold hover:bg-amber-400 text-slate-950 text-xs font-extrabold rounded-xl transition-colors shadow-md"
+                >
+                  <Download className="w-4 h-4 text-slate-950" />
+                  <span>Download Outpass PDF</span>
+                </button>
+                <button
+                  onClick={handlePrint}
+                  className="flex items-center gap-1.5 px-4 py-1.5 bg-gobi-maroon hover:bg-gobi-lightMaroon text-white text-xs font-bold rounded-xl transition-colors shadow-md"
+                >
+                  <Printer className="w-4 h-4 text-gobi-gold" />
+                  <span>Print</span>
+                </button>
+              </>
             )}
             <button
               onClick={onClose}

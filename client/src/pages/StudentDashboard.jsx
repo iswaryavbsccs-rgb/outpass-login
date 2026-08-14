@@ -53,13 +53,15 @@ const StudentDashboard = () => {
   };
 
   const activeSanctionedPass = outpasses.find(
-    (o) => o.status === 'APPROVED' || o.status === 'CHECKED_OUT'
+    (o) => o.status === 'APPROVED' || o.status === 'Approved' || o.status === 'CHECKED_OUT'
   );
 
   const totalApproved = outpasses.filter((o) =>
-    ['APPROVED', 'CHECKED_OUT', 'CHECKED_IN'].includes(o.status)
+    ['APPROVED', 'Approved', 'CHECKED_OUT', 'CHECKED_IN'].includes(o.status)
   ).length;
-  const totalPending = outpasses.filter((o) => o.status.startsWith('PENDING')).length;
+  const totalPending = outpasses.filter((o) => 
+    o.status.startsWith('PENDING') || o.status.startsWith('Pending')
+  ).length;
 
   const filteredList = outpasses.filter((o) => {
     if (filterStatus !== 'ALL' && o.status !== filterStatus) return false;

@@ -74,7 +74,10 @@ const HODDashboard = () => {
 
   // Dynamic Filtering & Sorting
   const filteredList = outpasses.filter((item) => {
-    if (statusFilter !== 'ALL' && item.status !== statusFilter) return false;
+    if (statusFilter !== 'ALL') {
+      if (statusFilter === 'PENDING_HOD' && !(item.status === 'PENDING_HOD' || item.status === 'Pending HOD Approval')) return false;
+      if (statusFilter !== 'PENDING_HOD' && item.status !== statusFilter) return false;
+    }
     if (deptFilter !== 'ALL' && item.department !== deptFilter) return false;
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
@@ -91,9 +94,9 @@ const HODDashboard = () => {
     return new Date(a.createdAt) - new Date(b.createdAt);
   });
 
-  const hodPendingCount = outpasses.filter((o) => o.status === 'PENDING_HOD').length;
-  const approvedTotal = outpasses.filter((o) => ['APPROVED', 'PENDING_PRINCIPAL', 'CHECKED_OUT', 'CHECKED_IN'].includes(o.status)).length;
-  const rejectedTotal = outpasses.filter((o) => o.status === 'REJECTED').length;
+  const hodPendingCount = outpasses.filter((o) => o.status === 'PENDING_HOD' || o.status === 'Pending HOD Approval').length;
+  const approvedTotal = outpasses.filter((o) => ['APPROVED', 'Approved', 'PENDING_PRINCIPAL', 'Pending Principal Approval', 'CHECKED_OUT', 'CHECKED_IN'].includes(o.status)).length;
+  const rejectedTotal = outpasses.filter((o) => ['REJECTED', 'Rejected by HOD', 'Rejected by Principal'].includes(o.status)).length;
 
   return (
     <div className="space-y-6">
